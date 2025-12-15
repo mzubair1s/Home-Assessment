@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+# Create non-root user
+RUN useradd -m -s /bin/bash clientuser
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy client code
+COPY client.py .
+
+# Switch to non-root user
+USER clientuser
+
+# Create home directory file for testing
+RUN echo "This is a test file from the client." > /home/clientuser/file_to_download.txt && \
+    dd if=/dev/zero of=/home/clientuser/file_to_download.txt bs=1M count=100 2>/dev/null || true
+
+# Run client
+CMD ["python", "client.py", "--server", "http://server:8080"]

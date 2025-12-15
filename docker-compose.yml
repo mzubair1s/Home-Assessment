@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./downloads:/app/downloads
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    command: python server.py start-server --host 0.0.0.0 --port 8080
+
+  # Example client (for testing)
+  # In production, clients run on-premise
+  client-example:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    depends_on:
+      - server
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SERVER_URL=http://server:8080
+      - CLIENT_ID=client_example_1
+    volumes:
+      - ./test-data:/home/clientuser
+    restart: unless-stopped
+    command: python client.py --server http://server:8080 --client-id client_example_1
